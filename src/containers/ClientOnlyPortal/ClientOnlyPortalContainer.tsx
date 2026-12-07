@@ -7,14 +7,15 @@ interface ContainerProps {
     children: React.ReactNode;
 }
 
+const unsubscribe = () => {
+    // The modal root never changes, so there is nothing to unsubscribe.
+};
+const subscribe = () => unsubscribe;
+const getModalRoot = () => document.querySelector('#modal');
+const getServerModalRoot = () => null;
+
 export const ClientOnlyPortalContainer: React.FC<ContainerProps> = ({ children }) => {
-    const ref = React.useRef<HTMLDivElement | null>(null);
-    const [mounted, setMounted] = React.useState(false);
+    const modalRoot = React.useSyncExternalStore(subscribe, getModalRoot, getServerModalRoot);
 
-    React.useEffect(() => {
-        ref.current = document.querySelector('#modal');
-        setMounted(true);
-    }, []);
-
-    return mounted && ref.current ? createPortal(children, ref.current) : null;
+    return modalRoot ? createPortal(children, modalRoot) : null;
 };

@@ -190,8 +190,8 @@ const PaymentSuccessPDF: React.FC<PaymentSuccessPDFProps> = ({
     validTo,
 }) => {
     const localisedString = languages[locale as LocaleType];
-    const formattedValidFrom = validFrom.toISOString().split('T')[0];
-    const formattedValidTo = validTo.toISOString().split('T')[0];
+    const formattedValidFrom = validFrom.toISOString().split('T', 1)[0];
+    const formattedValidTo = validTo.toISOString().split('T', 1)[0];
 
     return (
         <Document>

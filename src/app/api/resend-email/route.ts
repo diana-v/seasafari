@@ -71,8 +71,6 @@ export async function POST(req: Request) {
             to: email,
         });
 
-        console.log('Email sent successfully!');
-
         return NextResponse.json(
             { message: 'Email sent successfully' },
             { status: 200 }

@@ -38,6 +38,7 @@ export const fetchAllHomeSectionData = cache(async (locale = 'lt', defaultLocale
             "image": image.asset->url,
             "description": coalesce(description.[$locale], description.[$defaultLocale]),
             "benefits": benefits[] {
+                _key,
                 "title": coalesce(title.[$locale], title.[$defaultLocale], "Missing translation"),
                 "description": coalesce(description.[$locale], description.[$defaultLocale], "Missing translation"),
                 "image": image.asset->url
@@ -75,6 +76,7 @@ export const fetchAllHomeSectionData = cache(async (locale = 'lt', defaultLocale
               "address": coalesce(address.[$locale], address.[$defaultLocale], "Missing translation")
             },
             "socialLinks": socialLinks[] {
+              _key,
               "platform": coalesce(platform.[$locale], platform.[$defaultLocale], "Missing translation"),
               "link": coalesce(link.[$locale], link.[$defaultLocale], "Missing translation"),
               "icon": icon.asset->url
@@ -92,6 +94,7 @@ export const fetchAllHomeSectionData = cache(async (locale = 'lt', defaultLocale
         }[0],
         "gallery": *[_type == "gallery"]{
             "cards": cards[] {
+                _key,
                 "image": image.asset->url,
                 url,
             },
@@ -100,6 +103,7 @@ export const fetchAllHomeSectionData = cache(async (locale = 'lt', defaultLocale
             "title": coalesce(title.[$locale], title.[$defaultLocale], "Missing translation"),
             "description": coalesce(description.[$locale], description.[$defaultLocale], "Missing translation"),
             "bullets": bullets[]{
+              _key,
               "text": coalesce(@[$locale], @[$defaultLocale], "Missing translation")
             },
             "image": image.asset->url,
@@ -150,6 +154,7 @@ export const fetchAllHomeSectionData = cache(async (locale = 'lt', defaultLocale
             "title": coalesce(title.[$locale], title.[$defaultLocale], "Missing translation"),
             "description": coalesce(description.[$locale], description.[$defaultLocale]),
             "logos": logos[] {
+                _key,
                 "image": image.asset->url,
             },
         }[0],

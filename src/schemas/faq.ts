@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { client } from '@/lib/sanity';
 
 export interface FAQItem {
+    _key: string;
     content: TypedObject | TypedObject[];
     title: string;
 }
@@ -22,6 +23,7 @@ export const fetchFAQSectionData = cache(async (locale = 'lt', defaultLocale = '
         "title": coalesce(title.[$locale], title.[$defaultLocale]),
         "description": coalesce(description.[$locale], description.[$defaultLocale]),
         "faq": frequentlyAskedQuestions[] {
+            _key,
             "title": coalesce(title.[$locale], title.[$defaultLocale], "Missing translation"),
             "content": coalesce(content.[$locale], content.[$defaultLocale], "Missing translation"),
         },

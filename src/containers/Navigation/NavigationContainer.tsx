@@ -66,18 +66,16 @@ export const NavigationContainer: React.FC<NavigationProps> = ({ isAuthenticated
         [pathname, router, searchParams]
     );
 
-    const handleLogout = React.useCallback(() => {
-        fetch('/api/admin-logout', { method: 'POST' })
-            .then((res) => {
-                if (res.status === 200) {
-                    router.refresh();
+    const handleLogout = React.useCallback(async () => {
+        try {
+            const res = await fetch('/api/admin-logout', { method: 'POST' });
 
-                    return;
-                }
-            })
-            .catch((error) => {
-                console.error(error);
-            });
+            if (res.status !== 200) return;
+
+            router.refresh();
+        } catch (error) {
+            console.error(error);
+        }
     }, [router]);
 
     return (

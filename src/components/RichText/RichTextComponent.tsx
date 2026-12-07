@@ -18,9 +18,10 @@ const components: PortableTextComponents = {
     types: {
         file: ({ value }) => {
             const videoUrl = getFileUrl(value?.asset?._ref);
-            const position = value?.position;
 
             if (!videoUrl) return null;
+
+            const position = value?.position;
 
             return (
                 <div
@@ -45,11 +46,12 @@ const components: PortableTextComponents = {
         },
         image: ({ value }) => {
             const imageUrl = getImageUrl(value?.asset?._ref);
-            const position = value?.position;
 
             if (!imageUrl) {
                 return null;
             }
+
+            const position = value?.position;
 
             return (
                 <div
@@ -73,11 +75,7 @@ const components: PortableTextComponents = {
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         normal: ({ children }: any) => {
-            if (children.length === 1 && children[0] === '') {
-                return <br />;
-            }
-
-            return <p>{children}</p>;
+            return children.length === 1 && children[0] === '' ? <br /> : <p>{children}</p>;
         },
     },
 };

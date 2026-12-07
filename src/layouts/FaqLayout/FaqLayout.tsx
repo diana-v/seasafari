@@ -12,6 +12,7 @@ export interface FaqProps {
 }
 
 interface FaqType {
+    _key: string;
     content: TypedObject | TypedObject[];
     title: string;
 }

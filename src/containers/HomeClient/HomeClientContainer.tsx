@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 
 import { Widget } from '@/components/Widget/WidgetComponent';
 import { FooterContainer } from '@/containers/Footer/FooterContainer';
@@ -46,25 +46,32 @@ export default function HomeClient({
    giftCardWidget, home, navigation, offers, partners, reviewsSlot
 }: HomeClientProps) {
     const [isWidgetVisible, setIsWidgetVisible] = useState(false);
+    const heroRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const handleScroll = () => {
-            const scrollThreshold = window.innerHeight * 0.7;
+        const hero = heroRef.current;
 
-            if (window.scrollY > scrollThreshold) {
+        if (!hero) return;
+
+        // The hero is 100vh tall, so less than 30% visible means the page scrolled past 70% of the viewport.
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.intersectionRatio >= 0.3) return;
+
                 setIsWidgetVisible(true);
-                window.removeEventListener('scroll', handleScroll);
-            }
-        };
+                observer.disconnect();
+            },
+            { threshold: 0.3 }
+        );
 
-        window.addEventListener('scroll', handleScroll);
+        observer.observe(hero);
 
-        return () => window.removeEventListener('scroll', handleScroll);
+        return () => observer.disconnect();
     }, []);
 
     return (
         <>
-            <div className="h-[100vh]">
+            <div className="h-[100vh]" ref={heroRef}>
                 <Suspense fallback={<div className="h-24" />}>
                     <NavigationContainer logo={navigation?.logo} phone={navigation?.phone} />
                 </Suspense>

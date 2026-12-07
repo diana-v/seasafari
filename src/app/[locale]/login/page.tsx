@@ -1,11 +1,10 @@
 import { notFound, redirect } from 'next/navigation';
-import * as React from 'react';
 import { Suspense } from 'react';
 
 import { NavigationContainer } from '@/containers/Navigation/NavigationContainer';
 import LoginForm from '@/forms/LoginForm';
 import { fetchNavigationData } from '@/schemas/navigation';
-import { checkAdminAuth } from '@/utils/checkAdminAuth';
+import { isAdminAuthenticated } from '@/utils/isAdminAuthenticated';
 
 interface PageParams {
     params: Promise<{ locale: string }>;
@@ -20,7 +19,7 @@ export default async function LoginPage({ params }: PageParams) {
 
     if (!supportedLocales.has(locale)) notFound();
 
-    const isAuthenticated = await checkAdminAuth();
+    const isAuthenticated = await isAdminAuthenticated();
 
     if (isAuthenticated) {
         redirect(`/${locale}/admin`);

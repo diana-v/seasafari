@@ -452,17 +452,7 @@ interface State {
         modal: HTMLElement | null;
         wrapper: HTMLElement | null;
     };
-}
-
-// Global Window Augmentation
-declare global {
-    interface Window {
-        cookieConsentCookieBannerManager: {
-            initCookieBanner: () => void;
-            injectScript: (url: string, loadOption?: 'async' | 'defer') => void;
-            updateCookieBannerConfig: (config: Partial<ConsentConfig>) => void;
-        };
-    }
+    isInitialized: boolean;
 }
 
 // ----------------------------------------------------------------
@@ -477,9 +467,8 @@ const state: State = {
         modal: null,
         wrapper: null,
     },
+    isInitialized: false,
 };
-
-let isInitialized = false;
 
 // ----------------------------------------------------------------
 // 3. Helpers
@@ -489,9 +478,7 @@ const getLanguage = (): string => {
     if (state.config.language) return state.config.language;
     const htmlLang = document.documentElement.lang;
 
-    if (htmlLang) return htmlLang.slice(0, 2).toLowerCase();
-
-    return 'lt';
+    return htmlLang ? htmlLang.slice(0, 2).toLowerCase() : 'lt';
 };
 
 const getText = (path: string, fallback: string): string => {
@@ -538,7 +525,7 @@ const hasSetInitialCookieChoices = (): boolean => {
 };
 
 const setInitialCookieChoiceMade = (): void => {
-    globalThis.localStorage.setItem(`cookieConsentCookieBanner_InitialChoice${getBannerSuffix()}`, '1');
+    localStorage.setItem(`cookieConsentCookieBanner_InitialChoice${getBannerSuffix()}`, '1');
 };
 
 const getAcceptedCookies = (): Record<string, boolean> => {
@@ -593,7 +580,7 @@ const hideBackdrop = (): void => {
 };
 
 // --- Checkbox Logic ---
-const updateCheckboxState = (saveToStorage = false): void => {
+const updateCheckboxState = (shouldSaveToStorage = false): void => {
     if (!state.elements.modal) return;
     const preferencesSection = state.elements.modal.querySelector('#cookie-preferences');
 
@@ -601,22 +588,22 @@ const updateCheckboxState = (saveToStorage = false): void => {
     const checkboxes = preferencesSection.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');
 
     for (const checkbox of checkboxes) {
-        const [, cookieId] = checkbox.id.split('cookies-');
+        const [, cookieId] = checkbox.id.split('cookies-', 2);
         const cookieType = state.config.cookieTypes?.find((type) => type.id === cookieId);
 
         if (!cookieType) continue;
 
-        if (saveToStorage) {
-            const currentState = checkbox.checked;
+        if (shouldSaveToStorage) {
+            const isChecked = checkbox.checked;
 
             if (cookieType.required) {
                 localStorage.setItem(`cookieConsentCookieChoice_${cookieId}${getBannerSuffix()}`, 'true');
             } else {
                 localStorage.setItem(
                     `cookieConsentCookieChoice_${cookieId}${getBannerSuffix()}`,
-                    currentState.toString()
+                    isChecked.toString()
                 );
-                if (currentState) cookieType.onAccept?.();
+                if (isChecked) cookieType.onAccept?.();
                 else cookieType.onReject?.();
             }
         } else {
@@ -633,18 +620,20 @@ const updateCheckboxState = (saveToStorage = false): void => {
 };
 
 const removeBanner = (): void => {
-    if (state.elements.banner && state.elements.banner.parentNode) {
-        state.elements.banner.remove();
-        state.elements.banner = null;
-        state.config.onBannerClose?.();
+    if (!(state.elements.banner && state.elements.banner.parentNode)) {
+        return;
     }
+
+    state.elements.banner.remove();
+    state.elements.banner = null;
+    state.config.onBannerClose?.();
 };
 
-const toggleModal = (show: boolean): void => {
+const toggleModal = (shouldShow: boolean): void => {
     if (!state.elements.modal) return;
-    state.elements.modal.style.display = show ? 'flex' : 'none';
+    state.elements.modal.style.display = shouldShow ? 'flex' : 'none';
 
-    if (show) {
+    if (shouldShow) {
         showBackdrop();
         removeBanner();
         preventBodyScroll();
@@ -663,7 +652,7 @@ const toggleModal = (show: boolean): void => {
 };
 
 // --- Main Action Logic ---
-const handleCookieChoice = (accepted: boolean): void => {
+const handleCookieChoice = (isAccepted: boolean): void => {
     setInitialCookieChoiceMade();
     removeBanner();
     hideBackdrop();
@@ -675,13 +664,13 @@ const handleCookieChoice = (accepted: boolean): void => {
                 localStorage.setItem(`cookieConsentCookieChoice_${type.id}${getBannerSuffix()}`, 'true');
                 type.onAccept?.();
             } else {
-                localStorage.setItem(`cookieConsentCookieChoice_${type.id}${getBannerSuffix()}`, accepted.toString());
-                if (accepted) type.onAccept?.();
+                localStorage.setItem(`cookieConsentCookieChoice_${type.id}${getBannerSuffix()}`, isAccepted.toString());
+                if (isAccepted) type.onAccept?.();
                 else type.onReject?.();
             }
         }
 
-    if (accepted) state.config.onAcceptAll?.();
+    if (isAccepted) state.config.onAcceptAll?.();
     else state.config.onRejectAll?.();
 
     updateCheckboxState();
@@ -753,9 +742,7 @@ const createBanner = (): void => {
 };
 
 const shouldShowBanner = (): boolean => {
-    if (state.config.showBanner === false) return false;
-
-    return !localStorage.getItem(`cookieConsentCookieBanner_InitialChoice${getBannerSuffix()}`);
+    return state.config.showBanner !== false && !localStorage.getItem(`cookieConsentCookieBanner_InitialChoice${getBannerSuffix()}`);
 };
 
 // ----------------------------------------------------------------
@@ -786,11 +773,11 @@ const getModalContent = (): string => {
                   typeof type.description === 'object'
                       ? type.description[currentLang] || type.description.lt || ''
                       : type.description;
-              const accepted = acceptedCookieMap[type.id];
+              const isAccepted = acceptedCookieMap[type.id];
               let isChecked = false;
 
-              if (accepted) isChecked = true;
-              if (!accepted && !hasChoice) isChecked = !!type.defaultValue;
+              if (isAccepted) isChecked = true;
+              if (!isAccepted && !hasChoice) isChecked = !!type.defaultValue;
 
               return `
           <fieldset>
@@ -820,39 +807,39 @@ const getModalContent = (): string => {
 
 const createModal = (): void => {
     state.elements.modal = createWrapperChild(getModalContent(), 'cookieConsent-modal');
-    if (state.elements.modal) {
-        const acceptAllButton = state.elements.modal.querySelector('.preferences-accept-all');
-        const rejectAllButton = state.elements.modal.querySelector('.preferences-reject-all');
 
-        acceptAllButton?.addEventListener('click', () => toggleModal(false));
-        rejectAllButton?.addEventListener('click', () => handleCookieChoice(false));
+    if (!state.elements.modal) return;
 
-        const focusableElements = state.elements.modal.querySelectorAll<HTMLElement>(
-            'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
+    const acceptAllButton = state.elements.modal.querySelector('.preferences-accept-all');
+    const rejectAllButton = state.elements.modal.querySelector('.preferences-reject-all');
 
-        if (focusableElements.length > 0) {
-            const first = focusableElements[0];
-            // eslint-disable-next-line unicorn/prefer-at
-            const last = focusableElements[focusableElements.length - 1];
+    acceptAllButton?.addEventListener('click', () => toggleModal(false));
+    rejectAllButton?.addEventListener('click', () => handleCookieChoice(false));
 
-            state.elements.modal.addEventListener('keydown', (e: KeyboardEvent) => {
-                if (e.key === 'Tab') {
-                    if (e.shiftKey) {
-                        if (document.activeElement === first) {
-                            last.focus();
-                            e.preventDefault();
-                        }
-                    } else {
-                        if (document.activeElement === last) {
-                            first.focus();
-                            e.preventDefault();
-                        }
-                    }
+    const focusableElements = state.elements.modal.querySelectorAll<HTMLElement>(
+        'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+
+    if (focusableElements.length === 0) return;
+
+    const first = focusableElements[0];
+    const last = focusableElements[focusableElements.length - 1];
+
+    state.elements.modal.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.key === 'Tab') {
+            if (e.shiftKey) {
+                if (document.activeElement === first) {
+                    last.focus();
+                    e.preventDefault();
                 }
-            });
+            } else {
+                if (document.activeElement === last) {
+                    first.focus();
+                    e.preventDefault();
+                }
+            }
         }
-    }
+    });
 };
 
 // ----------------------------------------------------------------
@@ -860,10 +847,9 @@ const createModal = (): void => {
 // ----------------------------------------------------------------
 
 const initCookieBanner = (): void => {
-    if (typeof globalThis === 'undefined') return;
-    if (isInitialized) return;
+    if (typeof globalThis === 'undefined' || state.isInitialized) return;
 
-    isInitialized = true;
+    state.isInitialized = true;
 
     injectStyles();
     createWrapper();
@@ -876,10 +862,12 @@ const initCookieBanner = (): void => {
         preventBodyScroll();
     }
 
-    if (hasSetInitialCookieChoices()) {
-        loadRequiredCookies();
-        runAcceptedCookieCallbacks();
+    if (!hasSetInitialCookieChoices()) {
+        return;
     }
+
+    loadRequiredCookies();
+    runAcceptedCookieCallbacks();
 };
 
 export const updateCookieBannerConfig = (userConfig: Partial<ConsentConfig> = {}): void => {
@@ -887,7 +875,7 @@ export const updateCookieBannerConfig = (userConfig: Partial<ConsentConfig> = {}
 
     state.config = { ...state.config, ...userConfig };
 
-    if (!isInitialized) {
+    if (!state.isInitialized) {
         initCookieBanner();
 
         return;
@@ -923,34 +911,11 @@ export const updateCookieBannerConfig = (userConfig: Partial<ConsentConfig> = {}
         hideBackdrop();
     }
 
-    if (!state.elements.banner && shouldShowBanner()) {
-        createBanner();
-        showBackdrop();
-        preventBodyScroll();
+    if (state.elements.banner || !shouldShowBanner()) {
+        return;
     }
+
+    createBanner();
+    showBackdrop();
+    preventBodyScroll();
 };
-
-const injectScript = (url: string, loadOption?: 'async' | 'defer'): void => {
-    if (typeof globalThis === 'undefined') return;
-
-    const existingScript = document.querySelector(`script[src="${url}"]`);
-
-    if (existingScript) return;
-    const script = document.createElement('script');
-
-    script.src = url;
-    if (loadOption === 'async') script.async = true;
-    if (loadOption === 'defer') script.defer = true;
-    document.head.append(script);
-};
-
-if (typeof globalThis !== 'undefined' && 'document' in globalThis) {
-    // @ts-expect-error: typeof globalThis has no index signature.
-    globalThis.cookieConsentCookieBannerManager = {
-        initCookieBanner,
-        injectScript,
-        updateCookieBannerConfig,
-    };
-}
-
-export {};

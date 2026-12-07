@@ -1,6 +1,5 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import * as React from 'react';
 import { Suspense } from 'react';
 
 import { CardComponent, CardType } from '@/components/Card/CardComponent';
@@ -33,11 +32,11 @@ export default async function BlogsPage({ params }: PageParams) {
     const navigation = await fetchNavigationData(locale, 'lt')
     const footer = await fetchFooterSectionData(locale, 'lt')
 
-    const { cards, description, slug, title } = blogs ?? {};
+    const { cards, description, slug = '', title } = blogs ?? {};
     const localisedString = languages[locale as LocaleType] || languages['lt'];
 
     return (
-        <div className="flex-grow bg-gray-50 min-h-screen" id={slug ?? ''}>
+        <div className="flex-grow bg-gray-50 min-h-screen" id={slug}>
             <Suspense fallback={<div className="h-24" />}>
                 <NavigationContainer
                     isSimple
@@ -55,8 +54,8 @@ export default async function BlogsPage({ params }: PageParams) {
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
-                    {cards?.map((card, index) => (
-                        <div className="max-w-[736px] w-full" key={index}>
+                    {cards?.map((card) => (
+                        <div className="max-w-[736px] w-full" key={card.slug}>
                             <CardComponent
                                 classNames={{
                                     image: 'brightness-50',
@@ -96,7 +95,7 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
     if (!supportedLocales.has(locale)) notFound();
 
     const blogs = await fetchBlogsSectionData(locale, 'lt');
-    const { cards, description, slug, title } = blogs ?? {};
+    const { cards, description, slug = '', title } = blogs ?? {};
 
     return {
         description: description,
@@ -106,7 +105,7 @@ export async function generateMetadata({ params }: PageParams): Promise<Metadata
             siteName: 'SeaSafari',
             title: title,
             type: 'article',
-            url: `https://www.seasafari.lt/${locale}/${slug ?? ''}`,
+            url: `https://www.seasafari.lt/${locale}/${slug}`,
         },
         title: `${title ?? ''} | SeaSafari`,
         twitter: {

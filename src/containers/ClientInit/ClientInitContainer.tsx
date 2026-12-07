@@ -6,7 +6,7 @@ import { updateCookieBannerConfig } from '@/containers/CookieConsent/CookieConse
 
 export default function ClientInit() {
     useEffect(() => {
-        const params = new URLSearchParams(globalThis.location.search);
+        const params = new URLSearchParams(location.search);
         const section = params.get('section');
 
         if (section) {

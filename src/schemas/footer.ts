@@ -19,6 +19,7 @@ export interface FooterCommon {
         slug: string;
     };
     socialLinks: {
+        _key: string;
         icon: string;
         link: string;
         platform: string;
@@ -50,6 +51,7 @@ export const fetchFooterSectionData = cache(async (locale = 'lt', defaultLocale 
           "address": coalesce(address.[$locale], address.[$defaultLocale], "Missing translation")
         },
         "socialLinks": socialLinks[] {
+          _key,
           "platform": coalesce(platform.[$locale], platform.[$defaultLocale], "Missing translation"),
           "link": coalesce(link.[$locale], link.[$defaultLocale], "Missing translation"),
           "icon": icon.asset->url

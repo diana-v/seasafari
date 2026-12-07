@@ -9,6 +9,7 @@ import { RichTextComponent } from '@/components/RichText/RichTextComponent';
 
 interface ComponentProps {
     items: {
+        _key: string;
         content: TypedObject | TypedObject[];
         title: string;
     }[];
@@ -20,9 +21,9 @@ export const AccordionComponent: React.FC<ComponentProps> = ({ items }) => {
     const handleClick = React.useCallback(
         (index: number) => () =>
             setActiveIndexes((prevIndexes) => {
-                const indexExists = prevIndexes.includes(index);
+                const hasIndex = prevIndexes.includes(index);
 
-                return indexExists ? prevIndexes.filter((i) => i !== index) : [...prevIndexes, index];
+                return hasIndex ? prevIndexes.filter((i) => i !== index) : [...prevIndexes, index];
             }),
         []
     );
@@ -32,7 +33,7 @@ export const AccordionComponent: React.FC<ComponentProps> = ({ items }) => {
             {items.map((item, index) => (
                 <div
                     className="border border-b-0 last:border-b rounded first:rounded-t rounded-t-none rounded-b-none last:rounded-b border-neutral-300"
-                    key={index}
+                    key={item._key}
                 >
                     <button
                         aria-controls={`collapse-${index}`}

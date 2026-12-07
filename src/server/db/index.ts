@@ -4,7 +4,7 @@ import { drizzle } from 'drizzle-orm/neon-serverless';
 import { getConnectionString } from './connectionString';
 import * as schema from './schema';
 
-let instance: null | ReturnType<typeof createDb> = null;
+const cache: { instance?: ReturnType<typeof createDb> } = {};
 
 function createDb() {
     const pool = new Pool({
@@ -16,10 +16,8 @@ function createDb() {
 
 export const db = {
     get instance() {
-        if (!instance) {
-            instance = createDb();
-        }
+        cache.instance ??= createDb();
 
-        return instance;
+        return cache.instance;
     },
 };

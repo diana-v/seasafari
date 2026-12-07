@@ -14,6 +14,7 @@ export interface GalleryProps {
 }
 
 interface CardsType {
+    _key: string;
     image?: string;
     url?: string;
 }
@@ -43,8 +44,8 @@ export const GalleryLayout: React.FC<GalleryProps> = ({ cards }) => {
                             slidesPerView={1}
                             spaceBetween={20}
                         >
-                            {cards.map((card, index) => (
-                                <SwiperSlide className="!h-96 md:!w-auto shadow-md rounded-3xl" key={index}>
+                            {cards.map((card) => (
+                                <SwiperSlide className="!h-96 md:!w-auto shadow-md rounded-3xl" key={card._key}>
                                     {card.url ? (
                                         <Link aria-label={card.url} href={card.url} prefetch={false} target="_blank">
                                             {card.image && (

@@ -6,6 +6,7 @@ import { ImageContainer } from '@/containers/Image/ImageContainer';
 
 export interface AboutProps {
     benefits?: {
+        _key: string;
         description?: TypedObject | TypedObject[];
         image?: string;
         title?: string;
@@ -38,8 +39,8 @@ export const AboutLayout: React.FC<AboutProps> = ({ benefits, description, image
 
                 {benefits && benefits.length > 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8 md:gap-y-6 md:gap-x-10">
-                        {benefits.map((benefit, index) => (
-                            <div className="flex flex-col gap-4 items-start" key={index}>
+                        {benefits.map((benefit) => (
+                            <div className="flex flex-col gap-4 items-start" key={benefit._key}>
                                 <div className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 shadow-md flex-shrink-0">
                                     {benefit.image && (
                                         <ImageContainer

@@ -7,19 +7,18 @@ interface ComponentProps {
     };
     items?: readonly string[];
     onSelect: (item: string) => void;
+    ref?: React.Ref<HTMLDivElement>;
     selectedItem?: string;
 }
 
-export const DropdownComponent = React.forwardRef<HTMLDivElement, ComponentProps>(
-    ({ classNames, items, onSelect }, ref) => (
-        <div className={cn('w-80 rounded shadow bg-white flex flex-col gap-4', classNames?.root)} ref={ref}>
-            {items?.map((item, index) => (
-                <button className="uppercase" key={index} onClick={() => onSelect(item)}>
-                    {item}
-                </button>
-            ))}
-        </div>
-    )
+export const DropdownComponent: React.FC<ComponentProps> = ({ classNames, items, onSelect, ref }) => (
+    <div className={cn('w-80 rounded shadow bg-white flex flex-col gap-4', classNames?.root)} ref={ref}>
+        {items?.map((item) => (
+            <button className="uppercase" key={item} onClick={() => onSelect(item)}>
+                {item}
+            </button>
+        ))}
+    </div>
 );
 
 DropdownComponent.displayName = 'DropdownComponent';

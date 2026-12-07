@@ -53,9 +53,8 @@ export default async function RootLayout({
             <body className="modal">
                 <ClientInitContainer />
 
-                <Script
-                    dangerouslySetInnerHTML={{
-                        __html: `
+                <Script id="fb-pixel-definition" strategy="afterInteractive">
+                    {`
                             window.loadFacebookPixel = function() {
                                 if(window.fbq) return; 
                                 !function(f,b,e,v,n,t,s)
@@ -69,12 +68,11 @@ export default async function RootLayout({
                                 fbq('init', '${process.env.NEXT_PUBLIC_META_PIXEL_ID}');
                                 fbq('track', 'PageView');
                             }
-                        `,
-                    }}
-                    id="fb-pixel-definition"
-                    strategy="afterInteractive"
-                />
+                    `}
+                </Script>
                 <noscript>
+                    {/* next/image needs JavaScript, so this tracking pixel inside <noscript> must stay a plain <img>. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                         alt=""
                         height="1"
