@@ -1,6 +1,5 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import * as React from 'react';
 import { Suspense } from 'react';
 
 import { IconComponent } from '@/components/Icon/IconComponent';
@@ -92,7 +91,7 @@ export default async function OfferPage({ params }: PageParams) {
                                 <RichTextComponent content={offer.longDescription} />
                             )}
 
-                            {offer?.phoneReservationLink && offer?.phoneReservationLabel && (
+                            {offer?.phoneReservationLink && offer.phoneReservationLabel && (
                                 <div className="w-full flex justify-center">
                                     <a
                                         className="flex w-full justify-center text-white bg-blue-900 rounded-full items-center gap-2 px-6 py-3 mt-4 hover:bg-blue-800 transition-colors"
@@ -129,8 +128,8 @@ export default async function OfferPage({ params }: PageParams) {
                             {localisedString.importantInformation}
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {offer.cards.map((card, index) => (
-                                <div className="flex gap-4 items-center" key={index}>
+                            {offer.cards.map((card) => (
+                                <div className="flex gap-4 items-center" key={card._key}>
                                     <div className="w-10 h-10 rounded-full bg-blue-100 p-2 flex items-center justify-center shadow-md">
                                         {card.icon && (
                                             <ImageContainer

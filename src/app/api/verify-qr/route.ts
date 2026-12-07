@@ -4,23 +4,18 @@ import { NextResponse } from 'next/server';
 import { db } from '@/server/db';
 import { orders, Status } from '@/server/db/schema';
 import { languages, LocaleType } from '@/translations/admin';
-import { checkAdminAuth } from '@/utils/checkAdminAuth';
+import { isAdminAuthenticated } from '@/utils/isAdminAuthenticated';
 import { verifyGiftCardToken } from '@/utils/jwt';
 
 export const runtime = 'nodejs';
 
 export async function GET(req: Request) {
-    const { searchParams } = new URL(req.url);
-
-    const token = searchParams.get('token');
-    const locale = searchParams.get('locale');
-
-    const localisedString =
-        languages[locale as LocaleType] ?? languages.en;
-
-    if (!checkAdminAuth()) {
+    if (!(await isAdminAuthenticated())) {
         return NextResponse.redirect(new URL('/', req.url), 302);
     }
+
+    const { searchParams } = new URL(req.url);
+    const token = searchParams.get('token');
 
     if (!token) {
         return NextResponse.json(
@@ -28,6 +23,9 @@ export async function GET(req: Request) {
             { status: 400 }
         );
     }
+
+    const locale = searchParams.get('locale');
+    const localisedString = languages[locale as LocaleType] ?? languages.en;
 
     try {
         const decoded = verifyGiftCardToken(token);

@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { client } from '@/lib/sanity';
 
 export interface GalleryCard {
+    _key: string;
     image: string;
     url?: string;
 }
@@ -17,6 +18,7 @@ export const fetchGallerySectionData = cache(async (locale = 'lt', defaultLocale
         `
     *[_type == "gallery"]{
         "cards": cards[] {
+            _key,
             "image": image.asset->url,
             url,
         },

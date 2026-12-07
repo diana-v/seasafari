@@ -75,7 +75,7 @@ export const HomeLayout: React.FC<HomeProps> = ({ cta, ctaSecondary, heroMedia, 
                     </div>
                 )}
                 <div className="mt-8 lg:max-w-xl flex flex-wrap justify-center gap-4">
-                    {cta?.link && cta?.label && (
+                    {cta?.link && cta.label && (
                         <a
                             className="rounded bg-orange-500 px-10 py-3 flex items-center text-sm md:text-lg min-w-56 font-bold uppercase tracking-wider transition-transform hover:scale-105"
                             href={cta.link}
@@ -83,7 +83,7 @@ export const HomeLayout: React.FC<HomeProps> = ({ cta, ctaSecondary, heroMedia, 
                             {cta.label}
                         </a>
                     )}
-                    {ctaSecondary?.link && ctaSecondary?.label && (
+                    {ctaSecondary?.link && ctaSecondary.label && (
                         <a
                             className="rounded border-2 border-white px-10 py-3 flex items-center text-sm md:text-lg min-w-56 font-bold uppercase tracking-wider transition-transform hover:scale-105"
                             href={ctaSecondary.link}

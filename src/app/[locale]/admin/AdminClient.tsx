@@ -61,7 +61,7 @@ export default function AdminClient({ initialOrders, lang, navigation }: AdminCl
     }, [localisedString.sortError]);
 
     const handleSort = async (field: keyof Order) => {
-        const direction = sortBy.field === field ? (sortBy.direction === 'asc' ? 'desc' : 'asc') : 'desc';
+        const direction = sortBy.field === field && sortBy.direction === 'desc' ? 'asc' : 'desc';
 
         setSortBy({ direction, field });
         const params = new URLSearchParams({
@@ -175,7 +175,8 @@ export default function AdminClient({ initialOrders, lang, navigation }: AdminCl
     }, [fetchData, lang, localisedString.invalidQRCode, localisedString.scanError, searchTerm, showCompleted, sortBy.direction, sortBy.field]);
 
     React.useEffect(() => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // Test hook for the Playwright e2e tests (tests/admin.spec.ts).
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any, unicorn/no-global-object-property-assignment
         (globalThis as any).__testScan = (token: string) => handleScan(token);
 
         return () => {
@@ -298,11 +299,11 @@ export default function AdminClient({ initialOrders, lang, navigation }: AdminCl
                                 </tr>
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200 block min-[1285px]:table-row-group">
-                                {updatedOrders.map((item, index) => (
+                                {updatedOrders.map((item) => (
                                     <tr
                                         className="block min-[1285px]:table-row mb-6 bg-white rounded-lg shadow-md min-[1285px]:shadow-none border border-gray-100 min-[1285px]:border-none p-4 min-[1285px]:p-0"
                                         data-testid={`${item.orderRef}-row`}
-                                        key={index}
+                                        key={item.id}
                                     >
                                         <td className={tableCellBase} data-label={localisedString.reference}>
                                             {item.orderRef}
@@ -314,10 +315,10 @@ export default function AdminClient({ initialOrders, lang, navigation }: AdminCl
                                             {item.orderEmail}
                                         </td>
                                         <td className={tableCellBase} data-label={localisedString.validFrom}>
-                                            {new Date(item.validFrom).toISOString().split('T')[0]}
+                                            {new Date(item.validFrom).toISOString().split('T', 1)[0]}
                                         </td>
                                         <td className={tableCellBase} data-label={localisedString.validTo}>
-                                            {new Date(item.validTo).toISOString().split('T')[0]}
+                                            {new Date(item.validTo).toISOString().split('T', 1)[0]}
                                         </td>
                                         <td className={tableCellBase} data-label={localisedString.completed}>
                                             <input

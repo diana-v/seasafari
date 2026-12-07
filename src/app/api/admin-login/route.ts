@@ -24,12 +24,12 @@ export async function POST(req: Request) {
             });
 
             return response;
-        } else {
-            return NextResponse.json(
-                { message: 'Invalid credentials' },
-                { status: 401 }
-            );
         }
+
+        return NextResponse.json(
+            { message: 'Invalid credentials' },
+            { status: 401 }
+        );
     } catch {
         return NextResponse.json(
             { message: 'Login failed' },

@@ -217,11 +217,14 @@ test.describe('Admin panel', () => {
     test('QR scan rejects already completed order', async ({ page }) => {
         await page.getByTestId('filter-checkbox').click();
 
-        await page.waitForResponse(res =>
-            res.url().includes('/api/order-sort') && res.ok()
-        );
+        // Wait for a row whose "completed" checkbox is checked. Reading `.first()` right after
+        // the response can return a row from the old list, which only has uncompleted orders.
+        const orderRow = page
+            .locator('[data-testid$="-row"]')
+            .filter({ has: page.locator('input[type="checkbox"]:checked') })
+            .first();
 
-        const orderRow = page.locator('[data-testid$="-row"]').first();
+        await expect(orderRow).toBeVisible();
 
         const orderRef = await orderRow.locator('td').first().textContent();
 

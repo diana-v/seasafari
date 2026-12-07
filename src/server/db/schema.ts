@@ -20,8 +20,7 @@ export interface Order {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function enumToPgEnum(myEnum: any): [string, ...string[]] {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return Object.values(myEnum).map((value: any) => `${value}`) as [string, ...string[]];
+    return Object.values(myEnum).map(String) as [string, ...string[]];
 }
 
 export const statusEnum = pgEnum('status', enumToPgEnum(Status));

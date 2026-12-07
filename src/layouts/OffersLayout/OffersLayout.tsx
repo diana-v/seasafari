@@ -23,11 +23,12 @@ interface OffersCardType {
 
 export const OffersLayout: React.FC<OffersProps> = ({ cards, description, title }) => {
     const params = useParams();
-    const locale = params.locale as string;
 
     if (!cards?.length) {
         return null;
     }
+
+    const locale = params.locale as string;
 
     return (
         <div className="bg-blue-50 pt-8 md:pt-16 lg:pt-24" id="offers">
@@ -46,7 +47,7 @@ export const OffersLayout: React.FC<OffersProps> = ({ cards, description, title 
                             description={card.description}
                             image={card.imageCompressed}
                             index={index}
-                            key={index}
+                            key={card.slug}
                             linkTitle={card.linkTitle}
                             linkUrl={`/${locale}/${card?.slug}`}
                             title={card.title}

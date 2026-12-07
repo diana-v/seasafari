@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { client } from '@/lib/sanity';
 
 export interface GiftCardBullet {
+    _key: string;
     text: string;
 }
 
@@ -28,6 +29,7 @@ export const fetchGiftCardSectionData = cache(async (locale = 'lt', defaultLocal
         "title": coalesce(title.[$locale], title.[$defaultLocale], "Missing translation"),
         "description": coalesce(description.[$locale], description.[$defaultLocale], "Missing translation"),
         "bullets": bullets[]{
+          _key,
           "text": coalesce(@[$locale], @[$defaultLocale], "Missing translation")
         },
         "image": image.asset->url,

@@ -32,21 +32,25 @@ interface CompanyContactType {
 }
 
 interface SocialLinkType {
+    _key: string;
     icon?: string;
     link?: string;
     platform?: string;
 }
 
+const currentYear = new Date().getFullYear();
+
 export const FooterContainer: React.FC<FooterProps> = ({ common, faq }) => {
     const params = useParams();
-    const locale = params.locale as string;
-    const defaultLocale = 'lt';
-    const localisedStringCommon = languagesCommon[(locale ?? defaultLocale) as LocaleTypeCommon];
-    const localisedStringFooter = languagesFooter[(locale ?? defaultLocale) as LocaleTypeFooter];
 
     if (!common || !faq) {
         return null;
     }
+
+    const locale = params.locale as string;
+    const defaultLocale = 'lt';
+    const localisedStringCommon = languagesCommon[(locale ?? defaultLocale) as LocaleTypeCommon];
+    const localisedStringFooter = languagesFooter[(locale ?? defaultLocale) as LocaleTypeFooter];
 
     const { address, companyDetails, email, logo, phone, privacyPolicy, purchaseRules, socialLinks } = common;
 
@@ -68,12 +72,12 @@ export const FooterContainer: React.FC<FooterProps> = ({ common, faq }) => {
                         )}
                         <p className="text-slate-400">{localisedStringFooter.cta}</p>
                         <div className="flex gap-3 mt-4">
-                            {socialLinks?.map((social, index) => (
+                            {socialLinks?.map((social) => (
                                 <a
                                     aria-label={social.platform}
                                     className="w-10 h-10 bg-slate-800 hover:bg-blue-900 rounded-full flex items-center justify-center transition-colors"
                                     href={social.link}
-                                    key={index}
+                                    key={social._key}
                                     rel="noreferrer"
                                     target="_blank"
                                 >
@@ -176,7 +180,7 @@ export const FooterContainer: React.FC<FooterProps> = ({ common, faq }) => {
                 </div>
 
                 <div className="py-6 border-t border-slate-800 text-center sm:text-left">
-                    <p className="text-sm text-slate-500">© Copyright {new Date().getFullYear()} SeaSafari</p>
+                    <p className="text-sm text-slate-500">© Copyright {currentYear} SeaSafari</p>
                 </div>
             </div>
         </footer>

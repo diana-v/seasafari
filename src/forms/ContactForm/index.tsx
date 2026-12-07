@@ -39,7 +39,7 @@ const ContactForm = () => {
 
     const handleSubmit = React.useCallback(
         async ({ from, message, name }: Values, { resetForm }: FormikHelpers<Values>) => {
-            await fetch('/api/send-email', {
+            const res = await fetch('/api/send-email', {
                 body: JSON.stringify({
                     from: process.env.NEXT_PUBLIC_RESEND_FROM_EMAIL,
                     subject: `Seasafari užklausa - ${name}`,
@@ -47,25 +47,25 @@ const ContactForm = () => {
                     to: process.env.NEXT_PUBLIC_RESEND_TO_EMAIL,
                 }),
                 method: 'POST',
-            }).then((res) => {
-                if (res.status === 500) {
-                    setAlert({
-                        message: localisedString.errorMessage,
-                        type: AlertType.Error,
-                    });
-                }
-
-                if (res.status === 200) {
-                    setAlert({ message: localisedString.successMessage, type: AlertType.Success });
-                }
-
-                return setTimeout(() => {
-                    resetForm();
-                    setAlert({ message: '', type: AlertType.Success });
-                }, 5000);
             });
+
+            if (res.status === 500) {
+                setAlert({
+                    message: localisedString.errorMessage,
+                    type: AlertType.Error,
+                });
+            }
+
+            if (res.status === 200) {
+                setAlert({ message: localisedString.successMessage, type: AlertType.Success });
+            }
+
+            setTimeout(() => {
+                resetForm();
+                setAlert({ message: '', type: AlertType.Success });
+            }, 5000);
         },
-        []
+        [localisedString.errorMessage, localisedString.successMessage]
     );
 
     return (

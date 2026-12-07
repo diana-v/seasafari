@@ -14,7 +14,7 @@ interface ComponentProps {
 }
 
 export const RadioComponent: React.FC<ComponentProps> = ({ checked, classNames, item, onChange }) => {
-    const handleChange = React.useCallback(() => onChange(item.value), []);
+    const handleChange = React.useCallback(() => onChange(item.value), [item.value, onChange]);
 
     return (
         <div

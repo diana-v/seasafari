@@ -4,7 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { fetchNavigationData } from '@/schemas/navigation';
 import { db } from '@/server/db';
 import { orders, Status } from '@/server/db/schema';
-import { checkAdminAuth } from '@/utils/checkAdminAuth';
+import { isAdminAuthenticated } from '@/utils/isAdminAuthenticated';
 
 import AdminClient from './AdminClient';
 
@@ -17,7 +17,7 @@ export default async function AdminPage({ params }: { params: Promise<{ locale: 
 
     if (!supportedLocales.has(locale)) notFound();
 
-    const isAuthenticated = await checkAdminAuth()
+    const isAuthenticated = await isAdminAuthenticated()
 
     if (!isAuthenticated) redirect(`/${locale}/login`);
 

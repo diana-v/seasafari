@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     const { searchParams } = new URL(req.url);
     const email = searchParams.get('email');
 
-    let rawText = '';
+    let rawText: string;
 
     try {
         rawText = await req.text();
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let payload: any = {};
+    let payload: any;
 
     try {
         payload = JSON.parse(rawText);
@@ -48,8 +48,7 @@ export async function POST(req: Request) {
         return new NextResponse('Invalid signature', { status: 401 });
     }
 
-    const data = JSON.parse(json);
-    const { amount, locale, reference, status } = data;
+    const { amount, locale, reference, status } = JSON.parse(json);
 
     if (status !== 'COMPLETED') {
         return new NextResponse('Notification received', { status: 200 });
@@ -72,7 +71,7 @@ export async function POST(req: Request) {
             .limit(1);
 
         if (existing.length === 0) {
-            // eslint-disable-next-line no-console
+             
             console.warn('Unknown orderRef:', reference);
 
             return NextResponse.json(
@@ -99,7 +98,7 @@ export async function POST(req: Request) {
                 validTo: orders.validTo,
             });
 
-        const parsedAmount = Number.parseInt(amount, 10);
+        const parsedAmount = Math.trunc(Number(amount));
         const validFrom = new Date(order.validFrom);
         const validTo = new Date(order.validTo);
 
@@ -114,11 +113,7 @@ export async function POST(req: Request) {
         const chunks: Buffer[] = [];
 
         for await (const chunk of pdfStream) {
-            if (Buffer.isBuffer(chunk)) {
-                chunks.push(chunk);
-            } else {
-                chunks.push(Buffer.from(chunk));
-            }
+            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
         }
 
         const pdfBuffer = Buffer.concat(chunks);
@@ -147,7 +142,7 @@ export async function POST(req: Request) {
 
         return NextResponse.json({ success: true }, { status: 200 });
     } catch (error) {
-        // eslint-disable-next-line no-console
+         
         console.error('Webhook Error:', error);
 
         return new NextResponse('Internal Server Error', { status: 500 });

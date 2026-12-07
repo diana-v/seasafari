@@ -2,7 +2,6 @@ import { eq } from 'drizzle-orm';
 import { cookies as nextCookies } from 'next/headers';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import * as React from 'react';
 import { Suspense } from 'react';
 
 import { IconComponent } from '@/components/Icon/IconComponent';
@@ -37,7 +36,7 @@ export default async function PaymentSuccessPage({ params, searchParams }: PageP
     const secureRef = cookieStore.get('paymentRef')?.value;
 
     if (!ref || !secureRef || secureRef !== ref) {
-        // eslint-disable-next-line no-console
+         
         console.warn(`Unauthorized attempt to view order ${ref} with cookie ${secureRef}`);
         redirect(`/${locale}`);
     }
@@ -68,11 +67,7 @@ export default async function PaymentSuccessPage({ params, searchParams }: PageP
     const chunks: Buffer[] = [];
 
     for await (const chunk of pdfStream) {
-        if (Buffer.isBuffer(chunk)) {
-            chunks.push(chunk);
-        } else {
-            chunks.push(Buffer.from(chunk));
-        }
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
     }
     const pdfBuffer = Buffer.concat(chunks);
     const pdfBase64 = pdfBuffer.toString('base64');

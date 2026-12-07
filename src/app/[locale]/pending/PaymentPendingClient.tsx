@@ -14,7 +14,7 @@ export default function PaymentPendingClient({ locale }: { locale: string }) {
     const searchParams = useSearchParams();
     const localisedString = languages[locale as LocaleType] || languages['lt'];
 
-    const attempts = React.useRef(0);
+    const attemptsRef = React.useRef(0);
     const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
     React.useEffect(() => {
@@ -41,16 +41,16 @@ export default function PaymentPendingClient({ locale }: { locale: string }) {
                     return;
                 }
 
-                if (attempts.current < MAX_RETRIES) {
-                    attempts.current += 1;
+                if (attemptsRef.current < MAX_RETRIES) {
+                    attemptsRef.current += 1;
                     timeoutRef.current = setTimeout(checkStatus, POLL_INTERVAL);
                 } else {
                     router.push(`/${locale}/failed`);
                 }
             } catch (error) {
                 console.error("Polling error:", error);
-                if (attempts.current < MAX_RETRIES) {
-                    attempts.current += 1;
+                if (attemptsRef.current < MAX_RETRIES) {
+                    attemptsRef.current += 1;
                     timeoutRef.current = setTimeout(checkStatus, POLL_INTERVAL);
                 }
             }

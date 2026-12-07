@@ -25,13 +25,14 @@ interface BlogCardType {
 
 export const BlogsLayout: React.FC<BlogsProps> = ({ cards, description, title }) => {
     const params = useParams();
-    const locale = params.locale as string;
-    const defaultLocale = 'lt';
-    const localisedString = languages[(locale ?? defaultLocale) as LocaleType] || languages['lt'];
 
     if (!cards?.length) {
         return null;
     }
+
+    const locale = params.locale as string;
+    const defaultLocale = 'lt';
+    const localisedString = languages[(locale ?? defaultLocale) as LocaleType] || languages['lt'];
 
     return (
         <div className="pt-8 md:pt-16 lg:pt-24">
@@ -56,9 +57,9 @@ export const BlogsLayout: React.FC<BlogsProps> = ({ cards, description, title })
                 </div>
 
                 <div className="flex flex-col md:flex-row gap-4 lg:gap-8">
-                    {cards?.slice(0, 2)?.map((card, index) => {
+                    {cards?.slice(0, 2)?.map((card) => {
                         return (
-                            <div className="flex-1" key={index}>
+                            <div className="flex-1" key={card.slug}>
                                 <CardComponent
                                     classNames={{
                                         image: 'brightness-50',

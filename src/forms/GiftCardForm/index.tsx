@@ -47,7 +47,7 @@ export const GiftCardForm: React.FC<GiftCardFormProps> = ({ options }) => {
 
     const handleSubmit = React.useCallback(
         async ({ email, value }: Values) => {
-            await fetch('/api/make-payment', {
+            const res = await fetch('/api/make-payment', {
                 body: JSON.stringify({
                     amount: value?.toString(),
                     email: email,
@@ -55,24 +55,24 @@ export const GiftCardForm: React.FC<GiftCardFormProps> = ({ options }) => {
                     reference: `SEA-${nanoid(8)}`,
                 }),
                 method: 'POST',
-            }).then(async (res) => {
-                if (res.status === 500) {
-                    setAlert({
-                        message: localisedString.errorMessage,
-                        type: AlertType.Error,
-                    });
-                }
+            });
 
-                if (res.status === 200) {
-                    const redirectUrl = await res.text();
-
-                    globalThis.location.assign(redirectUrl);
-                }
+            if (res.status === 500) {
+                setAlert({
+                    message: localisedString.errorMessage,
+                    type: AlertType.Error,
+                });
 
                 return;
-            });
+            }
+
+            if (res.status !== 200) return;
+
+            const redirectUrl = await res.text();
+
+            location.assign(redirectUrl);
         },
-        [locale, options]
+        [locale, localisedString.errorMessage]
     );
 
     if (!options?.length) {

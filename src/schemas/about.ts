@@ -11,6 +11,7 @@ export interface AboutSectionResponse {
 }
 
 export interface Benefit {
+    _key: string;
     description: TypedObject | TypedObject[];
     image: string;
     title: string;
@@ -25,6 +26,7 @@ export const fetchAboutSectionData = cache(async (locale = 'lt', defaultLocale =
         "image": image.asset->url,
         "description": coalesce(description.[$locale], description.[$defaultLocale]),
         "benefits": benefits[] {
+            _key,
             "title": coalesce(title.[$locale], title.[$defaultLocale], "Missing translation"),
             "description": coalesce(description.[$locale], description.[$defaultLocale], "Missing translation"),
             "image": image.asset->url

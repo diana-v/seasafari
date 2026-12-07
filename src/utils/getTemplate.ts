@@ -10,8 +10,8 @@ export const getTemplate = (
     validFrom: Date,
     validTo: Date
 ): string => {
-    const formattedValidFrom = validFrom.toISOString().split('T')[0];
-    const formattedValidTo = validTo.toISOString().split('T')[0];
+    const formattedValidFrom = validFrom.toISOString().split('T', 1)[0];
+    const formattedValidTo = validTo.toISOString().split('T', 1)[0];
 
     switch (locale) {
         case 'lt': {

@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { client } from '@/lib/sanity';
 
 export interface PartnerLogo {
+    _key: string;
     image: string;
 }
 
@@ -20,6 +21,7 @@ export const fetchPartnersSectionData = cache(async (locale = 'lt', defaultLocal
         "title": coalesce(title.[$locale], title.[$defaultLocale], "Missing translation"),
         "description": coalesce(description.[$locale], description.[$defaultLocale]),
         "logos": logos[] {
+            _key,
             "image": image.asset->url,
         },
     }[0]
