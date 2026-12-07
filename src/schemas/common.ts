@@ -25,6 +25,7 @@ export interface PrivacyPolicy {
 }
 
 export interface SocialLink {
+    _key: string;
     icon: string;
     link: string;
     platform: string;
@@ -45,6 +46,7 @@ export const fetchCommonData = cache(async (locale = 'lt', defaultLocale = 'lt')
             "address": coalesce(address.[$locale], address.[$defaultLocale], "Missing translation")
         },
         "socialLinks": socialLinks[] {
+          _key,
           "platform": coalesce(platform.[$locale], platform.[$defaultLocale], "Missing translation"),
           "link": coalesce(link.[$locale], link.[$defaultLocale], "Missing translation"),
           "icon": icon.asset->url

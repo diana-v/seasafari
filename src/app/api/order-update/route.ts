@@ -8,16 +8,17 @@ import { isString } from '@/utils/isString';
 export async function PATCH(req: Request) {
     const { searchParams } = new URL(req.url);
 
-    const searchTerm = searchParams.get('searchTerm') ?? '';
-    const field = searchParams.get('field');
-    const direction = searchParams.get('direction');
     const orderRef = searchParams.get('orderRef');
     const status = searchParams.get('status');
-    const showCompleted = searchParams.get('showCompleted');
 
     if (!isString(orderRef) || !isString(status)) {
         return new NextResponse('Invalid query parameters', { status: 400 });
     }
+
+    const searchTerm = searchParams.get('searchTerm') ?? '';
+    const field = searchParams.get('field');
+    const direction = searchParams.get('direction');
+    const showCompleted = searchParams.get('showCompleted');
 
     try {
         await db

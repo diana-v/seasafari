@@ -7,7 +7,7 @@ import { ImageContainer } from '@/containers/Image/ImageContainer';
 import { GiftCardForm, type OptionType } from '@/forms/GiftCardForm';
 
 export interface GiftcardProps {
-    bullets?: { text: string }[];
+    bullets?: { _key: string; text: string }[];
     description?: TypedObject | TypedObject[];
     image?: string;
     options?: OptionType[];
@@ -28,8 +28,8 @@ export const GiftCardLayout: React.FC<GiftcardProps> = ({ bullets, description, 
 
                 {bullets && bullets.length > 0 && (
                     <div className="flex flex-col gap-3 mt-4">
-                        {bullets.map((bullet, index) => (
-                            <div className="flex items-center gap-3" key={index}>
+                        {bullets.map((bullet) => (
+                            <div className="flex items-center gap-3" key={bullet._key}>
                                 <IconComponent
                                     className="h-8 w-8 rounded-full bg-blue-100 p-2 shadow-sm"
                                     name="check"

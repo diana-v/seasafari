@@ -1,6 +1,5 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import * as React from 'react';
 import { Suspense } from 'react';
 
 import { IconComponent } from '@/components/Icon/IconComponent';
@@ -69,7 +68,7 @@ export default async function BlogIdPage({ params }: PageParams) {
                     <h1 className="text-3xl md:text-5xl font-bold mb-4">{blog.title}</h1>
                     <div className="text-gray-400 text-sm pb-4 border-b border-gray-100 flex gap-2 items-center">
                         <IconComponent className="w-4 h-4" name="calendar" />
-                        {blog._createdAt?.split('T')[0]}
+                        {blog._createdAt?.split('T', 1)[0]}
                     </div>
                 </header>
 

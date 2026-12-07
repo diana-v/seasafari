@@ -2,9 +2,6 @@
 
 import * as React from 'react';
 
-/**
- * @enum
- */
 export enum Icons {
     arrow = 'arrow',
     arrowRightUp = 'arrow-right-up',
@@ -28,39 +25,45 @@ interface ComponentProps {
     name: keyof typeof Icons;
 }
 
+interface LoadedIcon {
+    Icon: React.FC<React.SVGProps<SVGSVGElement>>;
+    name: keyof typeof Icons;
+}
+
 export const IconComponent: React.FC<ComponentProps & React.SVGProps<SVGSVGElement>> = ({ name, ...rest }) => {
-    const ImportedIconRef = React.useRef<React.FC<React.SVGProps<SVGSVGElement>>>(null);
-    const [loading, setLoading] = React.useState(true);
-
-    const importIcon = React.useCallback(async () => {
-        try {
-            const importedIcon = await import(`./icons/${Icons[name]}.svg`);
-
-            ImportedIconRef.current = importedIcon.default || importedIcon.ReactComponent;
-        } catch (error) {
-            console.error(`Failed to load icon: ${name}`, error);
-        } finally {
-            setLoading(false);
-        }
-    }, [name]);
+    // The stored icon is a module export, so its reference is stable and not created during render.
+    // React.lazy + Suspense is not used, because it delays hydration in WebKit (placeOrder e2e tests).
+    // eslint-disable-next-line @eslint-react/static-components
+    const [loadedIcon, setLoadedIcon] = React.useState<LoadedIcon | null>(null);
 
     React.useEffect(() => {
-        setLoading(true);
+        let isCancelled = false;
+
+        const importIcon = async () => {
+            try {
+                const importedIcon = await import(`./icons/${Icons[name]}.svg`);
+
+                if (isCancelled) return;
+
+                setLoadedIcon({ Icon: importedIcon.default || importedIcon.ReactComponent, name });
+            } catch (error) {
+                console.error(`Failed to load icon: ${name}`, error);
+            }
+        };
 
         importIcon();
 
         return () => {
-            setLoading(false);
+            isCancelled = true;
         };
-    }, [importIcon, name]);
+    }, [name]);
 
-    if (!loading && ImportedIconRef.current) {
-        const { current: ImportedIcon } = ImportedIconRef;
+    if (loadedIcon?.name !== name) return null;
 
-        return <ImportedIcon data-testid="iconComponent" {...rest} />;
-    }
+    const { Icon } = loadedIcon;
 
-    return null;
+    // eslint-disable-next-line @eslint-react/static-components
+    return <Icon data-testid="iconComponent" {...rest} />;
 };
 
 IconComponent.displayName = 'IconComponent';

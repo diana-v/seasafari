@@ -13,19 +13,20 @@ import { ImageContainer } from '@/containers/Image/ImageContainer';
 import { languages, LocaleType } from '@/translations/common';
 
 export interface PartnersProps {
-    logos?: { image?: string }[];
+    logos?: { _key: string; image?: string }[];
     title?: string;
 }
 
 export const PartnersLayout: React.FC<PartnersProps> = ({ logos, title }) => {
     const params = useParams();
-    const locale = params.locale as string;
-    const defaultLocale = 'lt';
-    const localisedString = languages[(locale ?? defaultLocale) as LocaleType] || languages['lt'];
 
     if (!logos?.length) {
         return null;
     }
+
+    const locale = params.locale as string;
+    const defaultLocale = 'lt';
+    const localisedString = languages[(locale ?? defaultLocale) as LocaleType] || languages['lt'];
 
     return (
         <div className="py-16 lg:py-24">
@@ -57,8 +58,8 @@ export const PartnersLayout: React.FC<PartnersProps> = ({ logos, title }) => {
                         }}
                         spaceBetween={32}
                     >
-                        {logos?.map((logo, index) => (
-                            <SwiperSlide className="flex items-center justify-center" key={index}>
+                        {logos?.map((logo) => (
+                            <SwiperSlide className="flex items-center justify-center" key={logo._key}>
                                 <ImageContainer
                                     classNames={{
                                         image: 'object-contain w-full h-[100px] md:h-full md:w-[unset]',

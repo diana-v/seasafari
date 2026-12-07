@@ -33,31 +33,27 @@ const LoginForm = () => {
     });
 
     const handleSubmit = React.useCallback(async ({ password, username }: Values) => {
-        await fetch('/api/admin-login', {
+        const res = await fetch('/api/admin-login', {
             body: JSON.stringify({
                 password,
                 username,
             }),
             method: 'POST',
-        }).then((res) => {
-            if (res.status === 500) {
-                setAlert({
-                    message: localisedString.errorMessage,
-                    type: AlertType.Error,
-                });
+        });
 
-                return;
-            }
-
-            if (res.status === 200) {
-                router.refresh();
-
-                return;
-            }
+        if (res.status === 500) {
+            setAlert({
+                message: localisedString.errorMessage,
+                type: AlertType.Error,
+            });
 
             return;
-        });
-    }, []);
+        }
+
+        if (res.status === 200) {
+            router.refresh();
+        }
+    }, [localisedString.errorMessage, router]);
 
     return (
         <Formik initialValues={initialValues} onSubmit={handleSubmit} validationSchema={loginSchema}>

@@ -1,6 +1,5 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import * as React from 'react';
 import { Suspense } from 'react';
 
 import { Widget } from '@/components/Widget/WidgetComponent';

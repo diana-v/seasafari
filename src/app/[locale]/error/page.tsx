@@ -1,7 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import * as React from 'react';
 import { Suspense } from 'react';
 
 import { FooterContainer } from '@/containers/Footer/FooterContainer';

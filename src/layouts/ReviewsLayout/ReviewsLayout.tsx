@@ -38,13 +38,14 @@ export interface ReviewsProps {
 
 export const ReviewsLayout: React.FC<ReviewsProps> = ({ reviewsData, title }) => {
     const params = useParams();
-    const locale = params.locale as string;
-    const defaultLocale = 'lt';
-    const localisedString = languages[(locale ?? defaultLocale) as LocaleType] || languages['lt'];
 
     if (!reviewsData?.reviews?.length) {
         return null;
     }
+
+    const locale = params.locale as string;
+    const defaultLocale = 'lt';
+    const localisedString = languages[(locale ?? defaultLocale) as LocaleType] || languages['lt'];
 
     const STAR_RATING_MAP: Record<string, number> = {
         FIVE: 5,
@@ -88,12 +89,12 @@ export const ReviewsLayout: React.FC<ReviewsProps> = ({ reviewsData, title }) =>
                                 (review) =>
                                     (review.starRating === 'FIVE' || review.starRating === 'FOUR') && !!review.comment
                             )
-                            .map((review, index) => (
-                                <SwiperSlide className="flex !h-80" key={index}>
+                            .map((review) => (
+                                <SwiperSlide className="flex !h-80" key={review.reviewId}>
                                     {({ isActive }) => (
                                         <CardComponent
-                                            date={new Date(review.updateTime).toISOString().split('T')[0]}
-                                            description={review.comment?.split('(Translated by Google)')[0].trim()}
+                                            date={new Date(review.updateTime).toISOString().split('T', 1)[0]}
+                                            description={review.comment?.split('(Translated by Google)', 1)[0].trim()}
                                             image={review.reviewer.profilePhotoUrl}
                                             isActive={isActive}
                                             rating={STAR_RATING_MAP[review.starRating]}

@@ -16,7 +16,7 @@ export async function POST(req: Request) {
 
         const clientIp =
             headerList.get('x-client-ip') ||
-            headerList.get('x-forwarded-for')?.split(',')[0] ||
+            headerList.get('x-forwarded-for')?.split(',', 1)[0] ||
             headerList.get('x-real-ip') ||
             '127.0.0.1';
 

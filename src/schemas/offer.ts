@@ -4,6 +4,7 @@ import { cache } from 'react';
 import { client } from '@/lib/sanity';
 
 export interface OfferCard {
+    _key: string;
     icon: string;
     title: string;
 }
@@ -40,6 +41,7 @@ export const fetchOfferSectionData = cache(async (offerId: string | string[], lo
         "longDescription": coalesce(longDescription.[$locale], longDescription.[$defaultLocale]),
         "description": coalesce(description.[$locale], description.[$defaultLocale]),
         "cards": cards[] {
+            _key,
             "title": coalesce(title.[$locale], title.[$defaultLocale], "Missing translation"),
             "icon": icon.asset->url,
         },
